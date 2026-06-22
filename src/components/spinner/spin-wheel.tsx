@@ -48,6 +48,13 @@ export function SpinWheel({
   const n = Math.max(segments.length, 1);
   const seg = 360 / n;
 
+  // Penyesuaian otomatis biar nama panjang & banyak hadiah tetap rapi.
+  const showLabels = n <= 20;
+  const fontSize = n <= 8 ? 7.5 : n <= 12 ? 6.5 : n <= 16 ? 5.5 : 5;
+  const maxChars = n <= 6 ? 14 : n <= 10 ? 11 : n <= 14 ? 9 : 7;
+  const strokeW = n <= 12 ? 2.5 : n <= 18 ? 1.6 : 1.1;
+  const labelRadius = RADIUS * 0.6;
+
   return (
     <div
       className={cn("relative", className)}
@@ -68,7 +75,11 @@ export function SpinWheel({
             const [x2, y2] = pointAt(RADIUS, end);
             const largeArc = seg > 180 ? 1 : 0;
             const d = `M ${CENTER} ${CENTER} L ${x1} ${y1} A ${RADIUS} ${RADIUS} 0 ${largeArc} 1 ${x2} ${y2} Z`;
-            const [lx, ly] = pointAt(RADIUS * 0.62, mid);
+            const [lx, ly] = pointAt(labelRadius, mid);
+            // Label radial (sepanjang jari-jari); dibalik di paruh kiri biar
+            // tidak terbaca terbalik.
+            const flip = mid > 180;
+            const labelRotation = flip ? mid + 90 : mid - 90;
             const colors = TIER_FILL[segment.tier];
 
             return (
@@ -78,21 +89,21 @@ export function SpinWheel({
                   fill={colors.fill}
                   fillOpacity={i % 2 === 0 ? 1 : 0.82}
                   stroke="#ffffff"
-                  strokeWidth={2.5}
+                  strokeWidth={strokeW}
                   strokeLinejoin="round"
                 />
-                {n <= 16 && (
+                {showLabels && (
                   <text
                     x={lx}
                     y={ly}
                     fill={colors.text}
-                    fontSize={7.5}
+                    fontSize={fontSize}
                     fontWeight={700}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    transform={`rotate(${mid} ${lx} ${ly})`}
+                    transform={`rotate(${labelRotation} ${lx} ${ly})`}
                   >
-                    {truncate(segment.label)}
+                    {truncate(segment.label, maxChars)}
                   </text>
                 )}
               </g>
